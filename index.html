@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+      font-family: 'Poppins', sans-serif;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen">
+  <div class="bg-white p-6 rounded-2xl shadow-lg w-80 text-center">
+    <h1 class="text-2xl font-bold mb-4 text-blue-600">🌤️ Weather App</h1>
+
+    <input id="cityInput" type="text" placeholder="Enter city name"
+      class="border border-gray-300 rounded-lg w-full p-2 mb-3 focus:outline-none focus:ring-2 focus:ring-blue-400">
+
+    <button onclick="getWeather()" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+      Get Weather
+    </button>
+
+    <div id="weatherResult" class="mt-4"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById('cityInput').value.trim();
+      const apiKey = "YOUR_API_KEY"; // Replace with your OpenWeatherMap API key
+
+      if (!city) {
+        alert("Please enter a city name.");
+        return;
+      }
+
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.cod === "404") {
+          document.getElementById('weatherResult').innerHTML =
+            `<p class="text-red-500">City not found. Please try again.</p>`;
+          return;
+        }
+
+        const weatherHTML = `
+          <h2 class="text-xl font-semibold">${data.name}, ${data.sys.country}</h2>
+          <p class="text-lg">${data.weather[0].description}</p>
+          <p class="text-3xl font-bold text-blue-600">${data.main.temp}°C</p>
+          <p>Humidity: ${data.main.humidity}%</p>
+          <p>Wind: ${data.wind.speed} m/s</p>
+        `;
+
+        document.getElementById('weatherResult').innerHTML = weatherHTML;
+
+      } catch (error) {
+        document.getElementById('weatherResult').innerHTML =
+          `<p class="text-red-500">Error fetching weather data. Please try again later.</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
